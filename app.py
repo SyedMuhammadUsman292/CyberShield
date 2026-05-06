@@ -1,5 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify
 
+app = Flask(__name__)
+app.secret_key = 'cybershield2024'
+
 # Users database
 users = {
     "admin@cybershield.com": "cyber123",
@@ -48,8 +51,6 @@ def check():
 def logout():
     session.pop('user', None)
     return redirect(url_for('home'))
-
-
 
 if __name__ == '__main__':
     app.run(debug=True)
