@@ -3,490 +3,780 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberShield 🛡️</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+    <title>CyberShield</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <style>
+        :root {
+            --bg:      #0f1117;
+            --bg2:     #161b27;
+            --bg3:     #1e2535;
+            --border:  rgba(255,255,255,0.07);
+            --border2: rgba(255,255,255,0.13);
+            --text:    #e8eaf0;
+            --text2:   #8a90a0;
+            --text3:   #555d70;
+            --purple:  #7c5cfc;
+            --purple2: #5a3dd8;
+            --teal:    #20c997;
+            --red:     #f25f5c;
+            --amber:   #f4a147;
+            --radius:  10px;
+            --radius2: 14px;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Rajdhani', sans-serif; background: #020010; color: white; min-height: 100vh; overflow-x: hidden; }
-        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 20% 50%, #0d004d 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, #004d1a 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, #1a0050 0%, transparent 50%); z-index: -1; }
-        body::after { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px); background-size: 50px 50px; z-index: -1; }
 
-        .nav-tabs { display: flex; justify-content: center; gap: 10px; padding: 20px; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(0,255,136,0.1); flex-wrap: wrap; }
-        .nav-tab { padding: 10px 25px; border-radius: 25px; border: 1px solid rgba(0,255,136,0.3); background: transparent; color: #888; font-family: 'Orbitron', monospace; font-size: 0.7em; cursor: pointer; transition: all 0.3s; letter-spacing: 2px; }
-        .nav-tab.active, .nav-tab:hover { background: rgba(0,255,136,0.1); color: #00ff88; border-color: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.2); }
-        .page { display: none; } .page.active { display: block; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+        }
 
-        header { text-align: center; padding: 40px 20px 20px; }
-        .shield-icon { font-size: 70px; display: block; margin-bottom: 15px; animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        h1 { font-family: 'Orbitron', monospace; font-size: 3.5em; font-weight: 900; background: linear-gradient(135deg, #00ff88, #7700ff, #00ccff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 5px; animation: glow 3s ease-in-out infinite alternate; }
-        @keyframes glow { from { filter: drop-shadow(0 0 10px #00ff88); } to { filter: drop-shadow(0 0 25px #7700ff); } }
-        .subtitle { color: #aaa; font-size: 1em; letter-spacing: 3px; margin-top: 8px; text-transform: uppercase; }
-        .stats { display: flex; justify-content: center; gap: 40px; padding: 20px; margin: 10px auto; }
-        .stat { text-align: center; }
-        .stat-num { font-family: 'Orbitron', monospace; font-size: 1.8em; color: #00ff88; }
-        .stat-label { font-size: 0.75em; color: #666; text-transform: uppercase; letter-spacing: 2px; }
-        .container { max-width: 850px; margin: 20px auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
-        .card { background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border-radius: 20px; padding: 30px; border: 1px solid rgba(0,255,136,0.15); transition: transform 0.3s, border-color 0.3s; backdrop-filter: blur(10px); }
-        .card:hover { transform: translateY(-5px); border-color: rgba(0,255,136,0.4); }
-        .card-icon { font-size: 2.5em; margin-bottom: 15px; display: block; }
-        .card h2 { font-family: 'Orbitron', monospace; font-size: 0.95em; color: #00ff88; margin-bottom: 20px; letter-spacing: 2px; text-transform: uppercase; }
-        input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 14px 18px; border-radius: 10px; border: 1px solid rgba(0,255,136,0.2); background: rgba(0,0,0,0.4); color: #00ff88; font-size: 0.95em; font-family: 'Rajdhani', sans-serif; margin-bottom: 15px; transition: border-color 0.3s, box-shadow 0.3s; letter-spacing: 1px; }
-        input:focus { outline: none; border-color: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.2); }
-        input::placeholder { color: #444; }
-        button { width: 100%; padding: 14px; border-radius: 10px; border: none; background: linear-gradient(135deg, #00ff88, #00cc6a); color: #020010; font-family: 'Orbitron', monospace; font-size: 0.8em; font-weight: 700; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; text-transform: uppercase; }
-        button:hover { box-shadow: 0 0 30px rgba(0,255,136,0.5); transform: scale(1.02); }
-        .result { margin-top: 15px; padding: 15px; border-radius: 10px; font-size: 0.95em; font-weight: 600; animation: fadeIn 0.5s ease; letter-spacing: 1px; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .red { background: rgba(255,0,0,0.08); border: 1px solid rgba(255,50,50,0.4); color: #ff6666; }
-        .green { background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.4); color: #00ff88; }
-        .orange { background: rgba(255,165,0,0.08); border: 1px solid rgba(255,165,0,0.4); color: orange; }
-        .how-it-works { max-width: 850px; margin: 10px auto 30px; padding: 0 20px; }
-        .how-it-works h3 { font-family: 'Orbitron', monospace; color: #7700ff; text-align: center; margin-bottom: 20px; letter-spacing: 3px; font-size: 0.9em; }
-        .steps { display: flex; gap: 15px; justify-content: center; }
-        .step { flex: 1; background: rgba(119,0,255,0.05); border: 1px solid rgba(119,0,255,0.2); border-radius: 15px; padding: 20px; text-align: center; }
-        .step-num { font-family: 'Orbitron', monospace; font-size: 1.5em; color: #7700ff; margin-bottom: 8px; }
-        .step p { font-size: 0.85em; color: #888; line-height: 1.5; }
+        /* NAV */
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 16px 20px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-        /* QUIZ */
-        .quiz-container { max-width: 700px; margin: 30px auto; padding: 20px; }
-        .quiz-header { text-align: center; margin-bottom: 30px; }
-        .quiz-header h2 { font-family: 'Orbitron', monospace; font-size: 1.8em; color: #00ff88; letter-spacing: 3px; margin-bottom: 10px; }
-        .quiz-header p { color: #888; font-size: 1em; }
-        .progress-bar { background: rgba(255,255,255,0.05); border-radius: 10px; height: 8px; margin: 20px 0; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #00ff88, #7700ff); border-radius: 10px; transition: width 0.5s ease; }
-        .question-num { font-family: 'Orbitron', monospace; font-size: 0.8em; color: #555; text-align: right; margin-bottom: 5px; }
-        .question-card { background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)); border: 1px solid rgba(0,255,136,0.2); border-radius: 20px; padding: 35px; margin-bottom: 20px; backdrop-filter: blur(10px); }
-        .scenario-label { font-size: 0.75em; color: #7700ff; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 15px; font-family: 'Orbitron', monospace; }
-        .question-text { font-size: 1.2em; color: white; line-height: 1.6; margin-bottom: 25px; }
-        .options { display: flex; flex-direction: column; gap: 12px; }
-        .option-btn { width: 100%; padding: 16px 20px; border-radius: 12px; border: 1px solid rgba(0,255,136,0.15); background: rgba(0,0,0,0.3); color: white; font-family: 'Rajdhani', sans-serif; font-size: 1em; font-weight: 600; cursor: pointer; transition: all 0.3s; text-align: left; letter-spacing: 1px; }
-        .option-btn:hover { border-color: #00ff88; background: rgba(0,255,136,0.08); transform: translateX(5px); }
-        .option-btn.correct { border-color: #00ff88; background: rgba(0,255,136,0.15); color: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.2); }
-        .option-btn.wrong { border-color: #ff4444; background: rgba(255,0,0,0.1); color: #ff6666; }
-        .option-btn:disabled { cursor: not-allowed; }
-        .explanation { margin-top: 20px; padding: 15px 20px; border-radius: 12px; background: rgba(119,0,255,0.08); border: 1px solid rgba(119,0,255,0.3); color: #ccc; font-size: 0.95em; line-height: 1.6; display: none; animation: fadeIn 0.4s ease; }
-        .explanation.show { display: block; }
-        .explanation strong { color: #7700ff; }
-        .next-btn { width: 100%; padding: 16px; border-radius: 12px; border: none; background: linear-gradient(135deg, #7700ff, #5500cc); color: white; font-family: 'Orbitron', monospace; font-size: 0.8em; font-weight: 700; letter-spacing: 3px; cursor: pointer; transition: all 0.3s; margin-top: 15px; display: none; }
-        .next-btn.show { display: block; }
-        .next-btn:hover { box-shadow: 0 0 30px rgba(119,0,255,0.4); transform: scale(1.02); }
-        .score-display { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
-        .score-item { text-align: center; }
-        .score-num { font-family: 'Orbitron', monospace; font-size: 1.5em; }
-        .score-num.correct-score { color: #00ff88; }
-        .score-num.wrong-score { color: #ff4444; }
-        .score-label { font-size: 0.75em; color: #666; letter-spacing: 2px; }
-        .result-screen { text-align: center; padding: 40px; background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)); border: 1px solid rgba(0,255,136,0.2); border-radius: 20px; display: none; animation: fadeIn 0.5s ease; }
-        .result-screen.show { display: block; }
-        .result-emoji { font-size: 80px; margin-bottom: 20px; display: block; }
-        .result-title { font-family: 'Orbitron', monospace; font-size: 2em; margin-bottom: 15px; }
-        .result-score { font-family: 'Orbitron', monospace; font-size: 3em; color: #00ff88; margin: 20px 0; }
-        .result-msg { color: #aaa; font-size: 1.1em; line-height: 1.6; margin-bottom: 30px; }
-        .restart-btn { padding: 15px 40px; border-radius: 12px; border: none; background: linear-gradient(135deg, #00ff88, #00cc6a); color: #020010; font-family: 'Orbitron', monospace; font-size: 0.85em; font-weight: 700; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; width: auto; }
-        .restart-btn:hover { box-shadow: 0 0 30px rgba(0,255,136,0.5); transform: scale(1.05); }
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: var(--radius);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text2);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-tab i { font-size: 16px; }
+
+        .nav-tab:hover {
+            background: var(--bg3);
+            color: var(--text);
+            border-color: var(--border2);
+        }
+
+        .nav-tab.active {
+            background: rgba(124,92,252,0.12);
+            color: var(--purple);
+            border-color: rgba(124,92,252,0.3);
+        }
+
+        /* PAGES */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            padding: 48px 20px 32px;
+        }
+
+        .logo-wrap {
+            width: 64px;
+            height: 64px;
+            background: rgba(124,92,252,0.12);
+            border: 1px solid rgba(124,92,252,0.25);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .logo-wrap i { font-size: 32px; color: var(--purple); }
+
+        header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text2);
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 28px;
+        }
+
+        .stat-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--purple);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
+        }
+
+        /* LAYOUT */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* CARDS */
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius2);
+            padding: 24px;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover { border-color: var(--border2); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon.purple { background: rgba(124,92,252,0.12); }
+        .card-icon.purple i { color: var(--purple); }
+        .card-icon.teal   { background: rgba(32,201,151,0.12); }
+        .card-icon.teal i { color: var(--teal); }
+        .card-icon i { font-size: 18px; }
+
+        .card h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* INPUTS */
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border2);
+            background: var(--bg3);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(124,92,252,0.12);
+        }
+
+        input::placeholder { color: var(--text3); }
+
+        /* BUTTONS */
+        .btn {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: var(--radius);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .btn-primary { background: var(--purple); color: #fff; }
+        .btn-primary:hover { background: var(--purple2); transform: translateY(-1px); }
+
+        /* RESULT BADGES */
+        .result {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result.red    { background: rgba(242,95,92,0.1);  border: 1px solid rgba(242,95,92,0.25);  color: var(--red); }
+        .result.green  { background: rgba(32,201,151,0.1); border: 1px solid rgba(32,201,151,0.25); color: var(--teal); }
+        .result.orange { background: rgba(244,161,71,0.1); border: 1px solid rgba(244,161,71,0.25); color: var(--amber); }
+
+        /* HOW IT WORKS */
+        .how-section { margin-top: 8px; }
+
+        .how-section h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text3);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .steps { display: flex; gap: 12px; }
+
+        .step {
+            flex: 1;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius2);
+            padding: 18px;
+            text-align: center;
+        }
+
+        .step-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--purple);
+            margin-bottom: 8px;
+        }
+
+        .step p { font-size: 12px; color: var(--text2); }
+
+        /* PAGE HEADER (Password Warrior) */
+        .page-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .page-header h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .page-header p { color: var(--text2); font-size: 13px; }
 
         /* PASSWORD WARRIOR */
-        .pw-container { max-width: 650px; margin: 30px auto; padding: 20px; }
-        .pw-header { text-align: center; margin-bottom: 30px; }
-        .pw-header h2 { font-family: 'Orbitron', monospace; font-size: 1.8em; color: #00ff88; letter-spacing: 3px; margin-bottom: 10px; }
-        .pw-header p { color: #888; }
-        .pw-card { background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)); border: 1px solid rgba(0,255,136,0.2); border-radius: 20px; padding: 35px; backdrop-filter: blur(10px); }
-        .pw-input-wrap { position: relative; margin-bottom: 20px; }
-        .pw-input { width: 100%; padding: 16px 50px 16px 18px; border-radius: 12px; border: 1px solid rgba(0,255,136,0.2); background: rgba(0,0,0,0.4); color: #00ff88; font-size: 1.1em; font-family: 'Rajdhani', sans-serif; letter-spacing: 2px; transition: all 0.3s; margin-bottom: 0; }
-        .pw-input:focus { outline: none; border-color: #00ff88; box-shadow: 0 0 25px rgba(0,255,136,0.2); }
-        .pw-input::placeholder { color: #333; letter-spacing: 1px; font-size: 0.9em; }
-        .eye-btn { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #555; font-size: 1.2em; cursor: pointer; width: auto; padding: 5px; }
-        .eye-btn:hover { color: #00ff88; box-shadow: none; transform: translateY(-50%) scale(1.1); }
+        .pw-wrap {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
 
-        /* Strength meter */
-        .strength-meter { margin-bottom: 20px; }
-        .strength-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-family: 'Orbitron', monospace; font-size: 0.75em; }
-        .strength-text { color: #555; letter-spacing: 2px; }
-        .strength-level { letter-spacing: 2px; transition: color 0.3s; }
-        .strength-bars { display: flex; gap: 5px; }
-        .strength-bar { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.05); transition: background 0.3s; }
+        .pw-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius2);
+            padding: 28px;
+        }
 
-        /* Score circle */
-        .score-circle-wrap { text-align: center; margin-bottom: 25px; }
-        .score-circle { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid rgba(0,255,136,0.2); transition: all 0.5s; position: relative; }
-        .score-circle::before { content: ''; position: absolute; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 50%; border: 3px solid transparent; border-top-color: #00ff88; animation: spin 2s linear infinite; }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .score-num-big { font-family: 'Orbitron', monospace; font-size: 2.2em; font-weight: 900; color: #00ff88; line-height: 1; }
-        .score-pts { font-size: 0.7em; color: #555; letter-spacing: 2px; }
+        .pw-input-wrap { position: relative; margin-bottom: 18px; }
 
-        /* Checklist */
-        .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-        .check-item { display: flex; align-items: center; gap: 8px; padding: 10px 15px; border-radius: 10px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); font-size: 0.85em; color: #555; transition: all 0.3s; }
-        .check-item.active { color: #00ff88; border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.05); }
-        .check-item.active .check-icon { color: #00ff88; }
-        .check-icon { font-size: 1em; color: #333; transition: color 0.3s; }
+        .pw-input {
+            width: 100%;
+            padding: 12px 44px 12px 14px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border2);
+            background: var(--bg3);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            letter-spacing: 1px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
 
-        /* Suggestions */
-        .suggestions { background: rgba(119,0,255,0.05); border: 1px solid rgba(119,0,255,0.2); border-radius: 12px; padding: 15px 20px; margin-bottom: 20px; display: none; }
-        .suggestions.show { display: block; animation: fadeIn 0.4s ease; }
-        .suggestions h4 { font-family: 'Orbitron', monospace; font-size: 0.75em; color: #7700ff; letter-spacing: 2px; margin-bottom: 10px; }
-        .suggestion-item { font-size: 0.9em; color: #aaa; margin: 5px 0; padding-left: 5px; }
+        .pw-input:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(124,92,252,0.12);
+        }
 
-        /* Rank badge */
-        .rank-badge { text-align: center; padding: 15px; background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.15); border-radius: 12px; display: none; }
-        .rank-badge.show { display: block; animation: fadeIn 0.5s ease; }
-        .rank-title { font-family: 'Orbitron', monospace; font-size: 0.8em; color: #555; letter-spacing: 3px; margin-bottom: 5px; }
-        .rank-name { font-family: 'Orbitron', monospace; font-size: 1.5em; font-weight: 900; }
+        .pw-input::placeholder {
+            color: var(--text3);
+            font-size: 12px;
+            letter-spacing: 0;
+            font-family: 'Inter', sans-serif;
+        }
 
-        footer { text-align: center; padding: 30px; color: #333; font-size: 0.85em; letter-spacing: 2px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 30px; }
-        footer span { color: #00ff88; }
+        .eye-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text3);
+            cursor: pointer;
+            width: auto;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            transition: color 0.2s;
+        }
+
+        .eye-btn:hover { color: var(--text); box-shadow: none; transform: translateY(-50%); }
+
+        .strength-wrap { margin-bottom: 18px; }
+
+        .strength-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .strength-label { color: var(--text3); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+        .strength-level { font-weight: 600; transition: color 0.3s; color: var(--text3); }
+
+        .strength-bars { display: flex; gap: 4px; }
+
+        .s-bar {
+            flex: 1;
+            height: 5px;
+            border-radius: 3px;
+            background: var(--bg3);
+            transition: background 0.3s;
+        }
+
+        .score-circle-wrap { text-align: center; margin: 18px 0; }
+
+        .score-ring {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid var(--border2);
+            transition: border-color 0.4s;
+        }
+
+        .score-big {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--purple);
+            line-height: 1;
+            transition: color 0.3s;
+        }
+
+        .score-pts { font-size: 10px; color: var(--text3); letter-spacing: 1px; }
+
+        .checklist {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: var(--radius);
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text3);
+            transition: all 0.2s;
+        }
+
+        .check-item.active {
+            color: var(--teal);
+            border-color: rgba(32,201,151,0.25);
+            background: rgba(32,201,151,0.06);
+        }
+
+        .check-item i { font-size: 14px; color: var(--border2); transition: color 0.2s; }
+        .check-item.active i { color: var(--teal); }
+
+        .suggestions {
+            display: none;
+            margin-bottom: 14px;
+            padding: 14px 16px;
+            border-radius: var(--radius);
+            background: rgba(124,92,252,0.06);
+            border: 1px solid rgba(124,92,252,0.18);
+        }
+
+        .suggestions.show { display: block; animation: fadeUp 0.3s ease; }
+
+        .suggestions h4 {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--purple);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .suggestion-item { font-size: 12px; color: var(--text2); margin: 5px 0; }
+
+        .rank-badge {
+            display: none;
+            text-align: center;
+            padding: 14px;
+            border-radius: var(--radius);
+            background: var(--bg3);
+            border: 1px solid var(--border);
+        }
+
+        .rank-badge.show { display: block; animation: fadeUp 0.3s ease; }
+        .rank-label { font-size: 11px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+
+        .rank-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text3);
+            font-size: 12px;
+            letter-spacing: 1px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        footer span { color: var(--purple); }
     </style>
 </head>
 <body>
 
-<div class="nav-tabs">
-    <button class="nav-tab active" onclick="showPage('checker', event)">🛡️ THREAT DETECTOR</button>
-    <button class="nav-tab" onclick="showPage('quiz', event)">🎮 CYBER QUIZ GAME</button>
-    <button class="nav-tab" onclick="showPage('password', event)">🔐 PASSWORD WARRIOR</button>
-</div>
+<!-- NAV -->
+<nav class="nav">
+    <button class="nav-tab active" onclick="showPage('checker', this)">
+        <i class="ti ti-shield-check"></i> Threat Detector
+    </button>
+    <button class="nav-tab" onclick="showPage('password', this)">
+        <i class="ti ti-lock"></i> Password Warrior
+    </button>
+</nav>
 
-<!-- PAGE 1: CHECKER -->
+<!-- PAGE 1: THREAT DETECTOR -->
 <div id="checker" class="page active">
     <header>
-        <span class="shield-icon">🛡️</span>
+        <div class="logo-wrap">
+            <i class="ti ti-shield-check"></i>
+        </div>
         <h1>CYBERSHIELD</h1>
-        <p class="subtitle">⚡ Phishing & Dark Web Threat Detection System ⚡</p>
+        <p>Phishing &amp; Dark Web Threat Detection System</p>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-num">99%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">24/7</div>
+                <div class="stat-label">Protection</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">Live</div>
+                <div class="stat-label">Status</div>
+            </div>
+        </div>
     </header>
-    <div class="stats">
-        <div class="stat"><div class="stat-num">99%</div><div class="stat-label">Accuracy</div></div>
-        <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Protection</div></div>
-        <div class="stat"><div class="stat-num">LIVE</div><div class="stat-label">Status</div></div>
-    </div>
+
     <div class="container">
-        <div class="card">
-            <span class="card-icon">🔗</span>
-            <h2>Phishing URL Detector</h2>
-            <form method="POST" action="/check">
-                <input type="text" name="url" placeholder="Enter suspicious URL..." value="{{ url or '' }}">
-                <input type="hidden" name="email" value="">
-                <button type="submit">⚡ Scan URL</button>
-            </form>
-            {% if url_result %}
-            <div class="result {{ url_result.color }}">{{ url_result.message }}</div>
-            {% endif %}
-        </div>
-        <div class="card">
-            <span class="card-icon">📧</span>
-            <h2>Dark Web Email Scan</h2>
-            <form method="POST" action="/check">
-                <input type="email" name="email" placeholder="Enter your email..." value="{{ email or '' }}">
-                <input type="hidden" name="url" value="">
-                <button type="submit">⚡ Scan Email</button>
-            </form>
-            {% if email_result %}
-            <div class="result {{ email_result.color }}">{{ email_result.message }}</div>
-            {% endif %}
-        </div>
-    </div>
-    <div class="how-it-works">
-        <h3>— HOW IT WORKS —</h3>
-        <div class="steps">
-            <div class="step"><div class="step-num">01</div><p>Enter a suspicious URL or your email address</p></div>
-            <div class="step"><div class="step-num">02</div><p>CyberShield scans for threats instantly</p></div>
-            <div class="step"><div class="step-num">03</div><p>Get instant results — Stay protected!</p></div>
-        </div>
-    </div>
-</div>
-
-<!-- PAGE 2: QUIZ -->
-<div id="quiz" class="page">
-    <div class="quiz-container">
-        <div class="quiz-header">
-            <h2>🎮 CYBER SECURITY QUIZ</h2>
-            <p>Test your cyber security knowledge! Can you score 10/10? 🏆</p>
-        </div>
-        <div class="score-display">
-            <div class="score-item"><div class="score-num correct-score" id="correct-count">0</div><div class="score-label">✅ Correct</div></div>
-            <div class="score-item"><div class="score-num wrong-score" id="wrong-count">0</div><div class="score-label">❌ Wrong</div></div>
-        </div>
-        <div class="question-num" id="question-num">Question 1 of 10</div>
-        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 10%"></div></div>
-        <div class="question-card" id="question-card">
-            <div class="scenario-label" id="scenario-label">⚠️ SCENARIO</div>
-            <div class="question-text" id="question-text"></div>
-            <div class="options" id="options"></div>
-            <div class="explanation" id="explanation"></div>
-            <button class="next-btn" id="next-btn" onclick="nextQuestion()">NEXT QUESTION ➜</button>
-        </div>
-        <div class="result-screen" id="result-screen">
-            <span class="result-emoji" id="result-emoji"></span>
-            <div class="result-title" id="result-title"></div>
-            <div class="result-score" id="result-score"></div>
-            <div class="result-msg" id="result-msg"></div>
-            <button class="restart-btn" onclick="restartQuiz()">🔄 PLAY AGAIN</button>
-        </div>
-    </div>
-</div>
-
-<!-- PAGE 3: PASSWORD WARRIOR -->
-<div id="password" class="page">
-    <div class="pw-container">
-        <div class="pw-header">
-            <h2>🔐 PASSWORD WARRIOR</h2>
-            <p>Type a password and watch your strength score rise in real time! 🏆</p>
-        </div>
-        <div class="pw-card">
-            <!-- Input -->
-            <div class="pw-input-wrap">
-                <input type="password" class="pw-input" id="pw-input" placeholder="Type your password here..." oninput="analyzePassword(this.value)">
-                <button class="eye-btn" onclick="toggleEye()" id="eye-btn">👁️</button>
+        <div class="card-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon purple"><i class="ti ti-link"></i></div>
+                    <h2>Phishing URL Detector</h2>
+                </div>
+                <form method="POST" action="/check">
+                    <input type="text" name="url" placeholder="Enter suspicious URL..." value="{{ url or '' }}">
+                    <input type="hidden" name="email" value="">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-scan"></i> Scan URL
+                    </button>
+                </form>
+                {% if url_result %}
+                <div class="result {{ url_result.color }}">
+                    <i class="ti ti-{{ 'alert-triangle' if url_result.color == 'red' else 'circle-check' }}"></i>
+                    {{ url_result.message }}
+                </div>
+                {% endif %}
             </div>
 
-            <!-- Strength meter -->
-            <div class="strength-meter">
-                <div class="strength-label">
-                    <span class="strength-text">STRENGTH</span>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon teal"><i class="ti ti-mail"></i></div>
+                    <h2>Dark Web Email Scan</h2>
+                </div>
+                <form method="POST" action="/check">
+                    <input type="email" name="email" placeholder="Enter your email..." value="{{ email or '' }}">
+                    <input type="hidden" name="url" value="">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-scan"></i> Scan Email
+                    </button>
+                </form>
+                {% if email_result %}
+                <div class="result {{ email_result.color }}">
+                    <i class="ti ti-{{ 'alert-triangle' if email_result.color == 'red' else 'circle-check' }}"></i>
+                    {{ email_result.message }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="how-section">
+            <h3>— How it works —</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">01</div>
+                    <p>Enter a suspicious URL or your email address</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">02</div>
+                    <p>CyberShield scans for known threats instantly</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">03</div>
+                    <p>Get instant results — stay protected</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 2: PASSWORD WARRIOR -->
+<div id="password" class="page">
+    <div class="pw-wrap">
+        <div class="page-header">
+            <h2>PASSWORD WARRIOR</h2>
+            <p>Type a password and watch your strength score rise in real time</p>
+        </div>
+
+        <div class="pw-card">
+            <div class="pw-input-wrap">
+                <input type="password" class="pw-input" id="pw-input"
+                       placeholder="Type your password here..."
+                       oninput="analyzePassword(this.value)">
+                <button class="eye-btn" onclick="toggleEye()" type="button">
+                    <i class="ti ti-eye" id="eye-icon"></i>
+                </button>
+            </div>
+
+            <div class="strength-wrap">
+                <div class="strength-row">
+                    <span class="strength-label">Strength</span>
                     <span class="strength-level" id="strength-level">—</span>
                 </div>
                 <div class="strength-bars">
-                    <div class="strength-bar" id="bar1"></div>
-                    <div class="strength-bar" id="bar2"></div>
-                    <div class="strength-bar" id="bar3"></div>
-                    <div class="strength-bar" id="bar4"></div>
-                    <div class="strength-bar" id="bar5"></div>
+                    <div class="s-bar" id="bar1"></div>
+                    <div class="s-bar" id="bar2"></div>
+                    <div class="s-bar" id="bar3"></div>
+                    <div class="s-bar" id="bar4"></div>
+                    <div class="s-bar" id="bar5"></div>
                 </div>
             </div>
 
-            <!-- Score circle -->
             <div class="score-circle-wrap">
-                <div class="score-circle" id="score-circle">
-                    <div class="score-num-big" id="pw-score">0</div>
+                <div class="score-ring" id="score-ring">
+                    <div class="score-big" id="pw-score">0</div>
                     <div class="score-pts">POINTS</div>
                 </div>
             </div>
 
-            <!-- Checklist -->
             <div class="checklist">
-                <div class="check-item" id="check-length">
-                    <span class="check-icon">⬜</span> 8+ Characters
-                </div>
-                <div class="check-item" id="check-upper">
-                    <span class="check-icon">⬜</span> Uppercase Letter
-                </div>
-                <div class="check-item" id="check-lower">
-                    <span class="check-icon">⬜</span> Lowercase Letter
-                </div>
-                <div class="check-item" id="check-number">
-                    <span class="check-icon">⬜</span> Number
-                </div>
-                <div class="check-item" id="check-symbol">
-                    <span class="check-icon">⬜</span> Symbol (!@#$...)
-                </div>
-                <div class="check-item" id="check-long">
-                    <span class="check-icon">⬜</span> 12+ Characters
-                </div>
+                <div class="check-item" id="check-length"><i class="ti ti-circle"></i> 8+ Characters</div>
+                <div class="check-item" id="check-upper"> <i class="ti ti-circle"></i> Uppercase Letter</div>
+                <div class="check-item" id="check-lower"> <i class="ti ti-circle"></i> Lowercase Letter</div>
+                <div class="check-item" id="check-number"><i class="ti ti-circle"></i> Number</div>
+                <div class="check-item" id="check-symbol"><i class="ti ti-circle"></i> Symbol (!@#$...)</div>
+                <div class="check-item" id="check-long">  <i class="ti ti-circle"></i> 12+ Characters</div>
             </div>
 
-            <!-- Suggestions -->
             <div class="suggestions" id="suggestions">
-                <h4>💡 SUGGESTIONS TO IMPROVE</h4>
+                <h4><i class="ti ti-bulb" style="font-size:14px"></i> Suggestions</h4>
                 <div id="suggestion-list"></div>
             </div>
 
-            <!-- Rank badge -->
             <div class="rank-badge" id="rank-badge">
-                <div class="rank-title">YOUR RANK</div>
+                <div class="rank-label">Your Rank</div>
                 <div class="rank-name" id="rank-name"></div>
             </div>
         </div>
     </div>
 </div>
 
-<footer>🛡️ <span>CYBERSHIELD</span> — Built with Python & Flask | Cyber Security Project</footer>
+<footer>
+    <span>CYBERSHIELD</span> — Built with Python &amp; Flask | Cyber Security Project
+</footer>
 
 <script>
-    function showPage(page, event) {
+    // NAVIGATION
+    function showPage(page, btn) {
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
         document.getElementById(page).classList.add('active');
-        event.target.classList.add('active');
+        btn.classList.add('active');
     }
 
-    // ===== PASSWORD WARRIOR =====
+    // PASSWORD WARRIOR
     let showPassword = false;
 
     function toggleEye() {
         showPassword = !showPassword;
         const input = document.getElementById('pw-input');
-        input.type = showPassword ? 'text' : 'password';
-        document.getElementById('eye-btn').textContent = showPassword ? '🙈' : '👁️';
+        const icon  = document.getElementById('eye-icon');
+        input.type     = showPassword ? 'text' : 'password';
+        icon.className = showPassword ? 'ti ti-eye-off' : 'ti ti-eye';
     }
 
     function analyzePassword(pw) {
-        const hasUpper = /[A-Z]/.test(pw);
-        const hasLower = /[a-z]/.test(pw);
+        const hasUpper  = /[A-Z]/.test(pw);
+        const hasLower  = /[a-z]/.test(pw);
         const hasNumber = /[0-9]/.test(pw);
         const hasSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pw);
         const hasLength = pw.length >= 8;
-        const hasLong = pw.length >= 12;
+        const hasLong   = pw.length >= 12;
 
-        // Update checklist
-        updateCheck('check-length', hasLength);
-        updateCheck('check-upper', hasUpper);
-        updateCheck('check-lower', hasLower);
-        updateCheck('check-number', hasNumber);
-        updateCheck('check-symbol', hasSymbol);
-        updateCheck('check-long', hasLong);
+        setCheck('check-length', hasLength);
+        setCheck('check-upper',  hasUpper);
+        setCheck('check-lower',  hasLower);
+        setCheck('check-number', hasNumber);
+        setCheck('check-symbol', hasSymbol);
+        setCheck('check-long',   hasLong);
 
-        // Calculate score
         let score = 0;
         if (pw.length > 0) score += 10;
-        if (hasLength) score += 20;
-        if (hasLong) score += 15;
-        if (hasUpper) score += 15;
-        if (hasLower) score += 10;
-        if (hasNumber) score += 15;
-        if (hasSymbol) score += 15;
+        if (hasLength)     score += 20;
+        if (hasLong)       score += 15;
+        if (hasUpper)      score += 15;
+        if (hasLower)      score += 10;
+        if (hasNumber)     score += 15;
+        if (hasSymbol)     score += 15;
         if (pw.length >= 16) score += 10;
         score = Math.min(score, 100);
 
         document.getElementById('pw-score').textContent = score;
 
-        // Strength bars
-        const bars = 5;
-        const filled = Math.ceil((score / 100) * bars);
-        let color = '#ff4444';
-        let levelText = 'VERY WEAK';
-        if (score >= 80) { color = '#00ff88'; levelText = 'UNBREAKABLE 🏆'; }
-        else if (score >= 60) { color = '#00ccff'; levelText = 'STRONG 💪'; }
-        else if (score >= 40) { color = '#ffaa00'; levelText = 'MODERATE ⚠️'; }
-        else if (score >= 20) { color = '#ff6644'; levelText = 'WEAK ❌'; }
+        let color, levelText;
+        if (pw.length === 0)   { color = 'var(--text3)'; levelText = '—'; }
+        else if (score >= 80)  { color = 'var(--teal)';  levelText = 'Unbreakable'; }
+        else if (score >= 60)  { color = '#4a9eff';      levelText = 'Strong'; }
+        else if (score >= 40)  { color = 'var(--amber)'; levelText = 'Moderate'; }
+        else                   { color = 'var(--red)';   levelText = 'Weak'; }
 
+        const filled = Math.ceil((score / 100) * 5);
         for (let i = 1; i <= 5; i++) {
-            const bar = document.getElementById('bar' + i);
-            bar.style.background = i <= filled ? color : 'rgba(255,255,255,0.05)';
+            document.getElementById('bar' + i).style.background =
+                (i <= filled && pw.length > 0) ? color : 'var(--bg3)';
         }
-        document.getElementById('strength-level').textContent = pw.length > 0 ? levelText : '—';
-        document.getElementById('strength-level').style.color = pw.length > 0 ? color : '#555';
-        document.getElementById('score-circle').style.borderColor = pw.length > 0 ? color + '44' : 'rgba(0,255,136,0.2)';
-        document.getElementById('pw-score').style.color = pw.length > 0 ? color : '#00ff88';
+
+        document.getElementById('strength-level').textContent  = levelText;
+        document.getElementById('strength-level').style.color  = color;
+        document.getElementById('pw-score').style.color        = color;
+        document.getElementById('score-ring').style.borderColor =
+            pw.length > 0 ? color : 'var(--border2)';
 
         // Suggestions
-        const suggList = document.getElementById('suggestion-list');
-        const suggs = document.getElementById('suggestions');
         const tips = [];
-        if (!hasLength) tips.push('➜ Use at least 8 characters');
-        if (!hasUpper) tips.push('➜ Add an uppercase letter (A-Z)');
-        if (!hasLower) tips.push('➜ Add a lowercase letter (a-z)');
-        if (!hasNumber) tips.push('➜ Add a number (0-9)');
-        if (!hasSymbol) tips.push('➜ Add a symbol like !@#$%');
-        if (!hasLong) tips.push('➜ Make it 12+ characters for max security');
+        if (!hasLength) tips.push('Use at least 8 characters');
+        if (!hasUpper)  tips.push('Add an uppercase letter (A-Z)');
+        if (!hasLower)  tips.push('Add a lowercase letter (a-z)');
+        if (!hasNumber) tips.push('Add a number (0-9)');
+        if (!hasSymbol) tips.push('Add a symbol like !@#$%');
+        if (!hasLong)   tips.push('Use 12+ characters for maximum security');
 
+        const suggs = document.getElementById('suggestions');
         if (tips.length > 0 && pw.length > 0) {
-            suggList.innerHTML = tips.map(t => `<div class="suggestion-item">${t}</div>`).join('');
+            document.getElementById('suggestion-list').innerHTML =
+                tips.map(t => `<div class="suggestion-item">&#8594; ${t}</div>`).join('');
             suggs.classList.add('show');
         } else {
             suggs.classList.remove('show');
         }
 
-        // Rank badge
-        const badge = document.getElementById('rank-badge');
+        // Rank
+        const badge    = document.getElementById('rank-badge');
         const rankName = document.getElementById('rank-name');
         if (pw.length > 0) {
             badge.classList.add('show');
-            if (score >= 80) { rankName.textContent = '🏆 CYBER WARRIOR'; rankName.style.color = '#00ff88'; }
-            else if (score >= 60) { rankName.textContent = '💪 SECURITY GUARD'; rankName.style.color = '#00ccff'; }
-            else if (score >= 40) { rankName.textContent = '⚠️ ROOKIE HACKER'; rankName.style.color = '#ffaa00'; }
-            else { rankName.textContent = '❌ EASY TARGET'; rankName.style.color = '#ff4444'; }
+            if (score >= 80)      { rankName.textContent = 'Cyber Warrior';  rankName.style.color = 'var(--teal)'; }
+            else if (score >= 60) { rankName.textContent = 'Security Guard'; rankName.style.color = '#4a9eff'; }
+            else if (score >= 40) { rankName.textContent = 'Rookie Hacker';  rankName.style.color = 'var(--amber)'; }
+            else                  { rankName.textContent = 'Easy Target';    rankName.style.color = 'var(--red)'; }
         } else {
             badge.classList.remove('show');
         }
     }
 
-    function updateCheck(id, active) {
-        const el = document.getElementById(id);
-        const icon = el.querySelector('.check-icon');
-        if (active) { el.classList.add('active'); icon.textContent = '✅'; }
-        else { el.classList.remove('active'); icon.textContent = '⬜'; }
+    function setCheck(id, active) {
+        const el   = document.getElementById(id);
+        const icon = el.querySelector('i');
+        if (active) {
+            el.classList.add('active');
+            icon.className = 'ti ti-circle-check';
+        } else {
+            el.classList.remove('active');
+            icon.className = 'ti ti-circle';
+        }
     }
-
-    // ===== QUIZ =====
-    const questions = [
-        { scenario: "📧 EMAIL ALERT", question: "You receive an email from 'bank-secure-alert@gmail.com' saying your account is locked. It asks you to click a link and enter your password. What do you do?", options: ["Click the link immediately — it looks urgent!", "Delete it — real banks never ask for passwords via email", "Forward it to your friends", "Reply with your password"], correct: 1, explanation: "✅ Real banks NEVER ask for your password via email! This is a classic phishing attack. Always go directly to your bank's official website." },
-        { scenario: "🔑 PASSWORD CHECK", question: "Which of these passwords is the STRONGEST and safest to use?", options: ["password123", "MyName1990", "C@t$&Dog#99!Secure", "12345678"], correct: 2, explanation: "✅ Strong passwords mix uppercase, lowercase, numbers, and symbols. 'C@t$&Dog#99!Secure' is long and complex — very hard to crack!" },
-        { scenario: "📶 WIFI WARNING", question: "You're at a cafe. You see 'FREE_CAFE_WIFI' and 'CafeWifi_Official'. Which one do you connect to?", options: ["FREE_CAFE_WIFI — it's free!", "CafeWifi_Official — ask staff to confirm", "Both at the same time", "Neither — public WiFi is always safe"], correct: 1, explanation: "✅ Always confirm the exact WiFi name with staff. Hackers create fake hotspots called 'Evil Twin' attacks to steal your data!" },
-        { scenario: "💻 SUSPICIOUS LINK", question: "Your friend sends you: 'http://g00gle-free-prize.com/win'. What do you do?", options: ["Click it — free prize!", "Ignore it — it's clearly fake (g00gle not google)", "Share it with more friends", "Enter your details to claim prize"], correct: 1, explanation: "✅ This is a phishing link! Notice 'g00gle' uses zeros instead of 'o'. Real Google links are always google.com. Never click suspicious links!" },
-        { scenario: "🔒 2FA QUESTION", question: "What is Two-Factor Authentication (2FA) and why should you use it?", options: ["It slows down login — avoid it", "Extra security layer using password + phone code — always use it!", "It replaces your password", "Only banks need it"], correct: 1, explanation: "✅ 2FA adds an extra layer — even if hackers steal your password, they can't login without your phone code. Always enable 2FA!" },
-        { scenario: "💾 USB DANGER", question: "You find a USB drive in your university parking lot. What do you do?", options: ["Plug it in to see what's on it", "Give it to IT security department without plugging in", "Keep it as a free USB", "Plug it in a friend's PC"], correct: 1, explanation: "✅ USB drops are a real hacking technique! Hackers leave infected USBs hoping curious people plug them in. Always give to IT security!" },
-        { scenario: "📱 APP PERMISSIONS", question: "A flashlight app on your phone asks for permission to access your contacts, camera and location. What do you do?", options: ["Allow all — it needs everything", "Deny suspicious permissions — a flashlight only needs the flash!", "Uninstall immediately", "Allow only camera"], correct: 1, explanation: "✅ Apps should only get permissions they actually need. A flashlight app NEVER needs contacts or location — this is a red flag for spyware!" },
-        { scenario: "🌐 WEBSITE CHECK", question: "You want to do online banking. How do you know the website is safe?", options: ["It has a nice design", "URL starts with https:// and has a padlock icon", "It loads fast", "It shows your bank's logo"], correct: 1, explanation: "✅ Always check for 'https://' (not http) and the padlock icon. This means the connection is encrypted and secure!" },
-        { scenario: "📞 PHONE SCAM", question: "Someone calls claiming to be Microsoft support. They say your PC has a virus and ask for remote access. What do you do?", options: ["Give them access — they're experts!", "Hang up immediately — this is a scam!", "Give them your email password", "Pay them to fix it"], correct: 1, explanation: "✅ Microsoft NEVER calls you unsolicited! This is a well-known tech support scam. Hang up and never give remote access to strangers!" },
-        { scenario: "🔄 SOFTWARE UPDATE", question: "Your laptop shows a popup: 'Critical Security Update Available'. What should you do?", options: ["Ignore it — updates are annoying", "Install updates regularly — they fix security vulnerabilities!", "Only update once a year", "Updates are viruses"], correct: 1, explanation: "✅ Software updates patch security holes that hackers exploit. Always keep your OS and apps updated!" }
-    ];
-
-    let currentQ = 0, correctCount = 0, wrongCount = 0, answered = false;
-
-    function loadQuestion() {
-        const q = questions[currentQ];
-        document.getElementById('question-text').textContent = q.question;
-        document.getElementById('question-num').textContent = `Question ${currentQ + 1} of ${questions.length}`;
-        document.getElementById('progress-fill').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
-        document.getElementById('scenario-label').textContent = q.scenario;
-        const optionsDiv = document.getElementById('options');
-        optionsDiv.innerHTML = '';
-        q.options.forEach((opt, i) => {
-            const btn = document.createElement('button');
-            btn.className = 'option-btn';
-            btn.textContent = opt;
-            btn.onclick = () => selectAnswer(i);
-            optionsDiv.appendChild(btn);
-        });
-        document.getElementById('explanation').classList.remove('show');
-        document.getElementById('next-btn').classList.remove('show');
-        answered = false;
-    }
-
-    function selectAnswer(selected) {
-        if (answered) return;
-        answered = true;
-        const q = questions[currentQ];
-        const buttons = document.querySelectorAll('.option-btn');
-        buttons.forEach(btn => btn.disabled = true);
-        if (selected === q.correct) { buttons[selected].classList.add('correct'); correctCount++; document.getElementById('correct-count').textContent = correctCount; }
-        else { buttons[selected].classList.add('wrong'); buttons[q.correct].classList.add('correct'); wrongCount++; document.getElementById('wrong-count').textContent = wrongCount; }
-        const exp = document.getElementById('explanation');
-        exp.innerHTML = `<strong>💡 Explanation:</strong> ${q.explanation}`;
-        exp.classList.add('show');
-        document.getElementById('next-btn').classList.add('show');
-    }
-
-    function nextQuestion() {
-        currentQ++;
-        if (currentQ >= questions.length) showResult();
-        else loadQuestion();
-    }
-
-    function showResult() {
-        document.getElementById('question-card').style.display = 'none';
-        document.getElementById('result-screen').classList.add('show');
-        const pct = (correctCount / questions.length) * 100;
-        let emoji, title, msg;
-        if (pct === 100) { emoji = '🏆'; title = 'CYBER EXPERT!'; msg = 'Perfect score! You are a true cyber security expert!'; }
-        else if (pct >= 70) { emoji = '😎'; title = 'CYBER SMART!'; msg = 'Great job! Just brush up on a few areas!'; }
-        else if (pct >= 50) { emoji = '🤔'; title = 'GETTING THERE...'; msg = 'Not bad! Study more and try again!'; }
-        else { emoji = '😱'; title = 'DANGER ZONE!'; msg = 'You need cyber security training! Study up!'; }
-        document.getElementById('result-emoji').textContent = emoji;
-        document.getElementById('result-title').textContent = title;
-        document.getElementById('result-score').textContent = `${correctCount} / ${questions.length}`;
-        document.getElementById('result-msg').textContent = msg;
-    }
-
-    function restartQuiz() {
-        currentQ = 0; correctCount = 0; wrongCount = 0;
-        document.getElementById('correct-count').textContent = '0';
-        document.getElementById('wrong-count').textContent = '0';
-        document.getElementById('result-screen').classList.remove('show');
-        document.getElementById('question-card').style.display = 'block';
-        loadQuestion();
-    }
-
-    loadQuestion();
 </script>
 </body>
 </html>
