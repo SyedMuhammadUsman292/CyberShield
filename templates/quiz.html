@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield – Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:      #f5f5f0;
+            --bg2:     #ffffff;
+            --bg3:     #f0efea;
+            --border:  rgba(0,0,0,0.08);
+            --border2: rgba(0,0,0,0.14);
+            --text:    #1a1a1a;
+            --text2:   #555555;
+            --text3:   #999999;
+            --purple:  #534AB7;
+            --purple2: #3C3489;
+            --purpleb: #EEEDFE;
+            --teal:    #0F6E56;
+            --tealb:   #E1F5EE;
+            --red:     #A32D2D;
+            --redb:    #FCEBEB;
+            --amber:   #854F0B;
+            --amberb:  #FAEEDA;
+            --radius:  8px;
+            --radius2: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            padding: 14px 20px;
+            background: var(--bg2);
+            border-bottom: 0.5px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--purple);
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links { display: flex; gap: 4px; }
+
+        .nav-tab {
+            padding: 8px 18px;
+            border-radius: var(--radius);
+            border: 0.5px solid transparent;
+            background: transparent;
+            color: var(--text2);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover { background: var(--bg3); color: var(--text); }
+        .nav-tab.active {
+            background: var(--purpleb);
+            color: var(--purple2);
+            border-color: #AFA9EC;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 20px 60px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .page-header p { color: var(--text2); font-size: 13px; }
+
+        /* FLASH MESSAGES */
+        .flash {
+            padding: 11px 14px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        .flash.success { background: var(--tealb);  color: var(--teal);  border: 0.5px solid #5DCAA5; }
+        .flash.danger  { background: var(--redb);   color: var(--red);   border: 0.5px solid #F09595; }
+        .flash.info    { background: var(--purpleb); color: var(--purple2); border: 0.5px solid #AFA9EC; }
+
+        /* CARD */
+        .card {
+            background: var(--bg2);
+            border: 0.5px solid var(--border);
+            border-radius: var(--radius2);
+            padding: 28px;
+            margin-bottom: 16px;
+        }
+
+        /* PROGRESS BAR */
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--bg3);
+            border-radius: 3px;
+            border: 0.5px solid var(--border);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--purple);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        .progress-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text3);
+            white-space: nowrap;
+        }
+
+        /* QUESTION */
+        .q-number {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text3);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .q-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        /* OPTIONS */
+        .options { display: flex; flex-direction: column; gap: 10px; }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border2);
+            background: var(--bg3);
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            border-color: var(--purple);
+            background: var(--purpleb);
+            color: var(--purple2);
+        }
+
+        .option-label input[type="radio"] { display: none; }
+
+        .option-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border2);
+            flex-shrink: 0;
+            transition: all 0.2s;
+            background: var(--bg2);
+        }
+
+        .option-label:has(input:checked) {
+            border-color: var(--purple);
+            background: var(--purpleb);
+            color: var(--purple2);
+        }
+
+        .option-label:has(input:checked) .option-dot {
+            background: var(--purple);
+            border-color: var(--purple);
+        }
+
+        /* CORRECT / WRONG feedback */
+        .option-label.correct {
+            border-color: #5DCAA5;
+            background: var(--tealb);
+            color: var(--teal);
+        }
+        .option-label.correct .option-dot { background: var(--teal); border-color: var(--teal); }
+
+        .option-label.wrong {
+            border-color: #F09595;
+            background: var(--redb);
+            color: var(--red);
+        }
+        .option-label.wrong .option-dot { background: var(--red); border-color: var(--red); }
+
+        /* TIMER */
+        .timer-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .timer-icon { font-size: 14px; }
+
+        .timer-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--purple);
+            min-width: 28px;
+            transition: color 0.3s;
+        }
+
+        .timer-val.urgent { color: var(--red); animation: pulse 0.5s infinite alternate; }
+
+        @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+        /* BUTTONS */
+        .btn {
+            padding: 10px 22px;
+            border-radius: var(--radius);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--purple); color: #fff; }
+        .btn-primary:hover { background: var(--purple2); transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .btn-full { width: 100%; }
+
+        .btn-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        /* SCORE RESULT CARD */
+        .result-card {
+            background: var(--bg2);
+            border: 0.5px solid var(--border);
+            border-radius: var(--radius2);
+            padding: 36px;
+            text-align: center;
+        }
+
+        .score-ring {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 2.5px solid var(--purple);
+            margin-bottom: 20px;
+        }
+
+        .score-big {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--purple);
+        }
+
+        .score-pts { font-size: 10px; color: var(--text3); letter-spacing: 1px; }
+
+        .result-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .result-sub { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+
+        /* NAME FORM */
+        .name-form { display: flex; gap: 8px; margin-top: 16px; }
+
+        .name-input {
+            flex: 1;
+            padding: 10px 13px;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border2);
+            background: var(--bg3);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px #EEEDFE;
+            background: #fff;
+        }
+
+        .name-input::placeholder { color: var(--text3); }
+
+        /* LEADERBOARD */
+        .lb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .lb-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--text);
+        }
+
+        .lb-badge {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text3);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .lb-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 16px;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border);
+            background: var(--bg3);
+            margin-bottom: 8px;
+            transition: border-color 0.2s;
+        }
+
+        .lb-row:hover { border-color: var(--border2); }
+
+        .lb-row.rank-1 {
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFFDE7 100%);
+            border-color: #F9C944;
+        }
+
+        .lb-row.rank-2 {
+            background: linear-gradient(135deg, #F5F5F5 0%, #FAFAFA 100%);
+            border-color: #B0BEC5;
+        }
+
+        .lb-row.rank-3 {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFF8F0 100%);
+            border-color: #FFAB76;
+        }
+
+        .lb-rank {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            width: 28px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .rank-1 .lb-rank { color: #C9A227; }
+        .rank-2 .lb-rank { color: #78909C; }
+        .rank-3 .lb-rank { color: #BF6B2A; }
+
+        .lb-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .lb-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--purple);
+        }
+
+        .lb-date { font-size: 11px; color: var(--text3); }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px;
+            color: var(--text3);
+            font-size: 13px;
+        }
+
+        /* CATEGORY BADGE */
+        .cat-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .cat-phishing { background: var(--redb);   color: var(--red);   border: 0.5px solid #F09595; }
+        .cat-darkweb  { background: var(--amberb); color: var(--amber); border: 0.5px solid #EF9F27; }
+        .cat-general  { background: var(--purpleb); color: var(--purple2); border: 0.5px solid #AFA9EC; }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: var(--text3);
+            font-size: 12px;
+            letter-spacing: 1px;
+            border-top: 0.5px solid var(--border);
+            margin-top: 40px;
+        }
+
+        footer span { color: var(--purple); }
+    </style>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="nav-links">
+        <a href="/" class="nav-tab">Threat Detector</a>
+        <a href="/password" class="nav-tab">Password Warrior</a>
+        <a href="/quiz" class="nav-tab active">Cyber Quiz</a>
+        <a href="/leaderboard" class="nav-tab">Leaderboard</a>
+        <a href="/logout" class="nav-tab">Logout</a>
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container" style="padding-bottom:0; padding-top:16px;">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ═══════════════════════════════════════════════ -->
+<!--  QUIZ PAGE                                      -->
+<!-- ═══════════════════════════════════════════════ -->
+{% if mode == 'quiz' %}
+<div class="container">
+    <div class="page-header">
+        <h1>CYBER QUIZ</h1>
+        <p>Test your cybersecurity knowledge</p>
+    </div>
+
+    <div class="card">
+        <!-- Progress -->
+        <div class="progress-wrap">
+            <div class="progress-bar">
+                <div class="progress-fill" id="prog-fill"
+                     style="width: {{ ((q_index) / total_q * 100) | int }}%"></div>
+            </div>
+            <span class="progress-label">{{ q_index }} / {{ total_q }}</span>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-wrap">
+            <span class="timer-icon">⏱</span>
+            <span class="timer-val" id="timer-val">20</span>s
+        </div>
+
+        <!-- Category badge -->
+        <span class="cat-badge cat-{{ question.category }}">{{ question.category }}</span>
+
+        <!-- Question -->
+        <div class="q-number">Question {{ q_index + 1 }}</div>
+        <div class="q-text">{{ question.question }}</div>
+
+        <!-- Options -->
+        <form method="POST" action="/quiz/answer" id="quiz-form">
+            <input type="hidden" name="q_index" value="{{ q_index }}">
+            <input type="hidden" name="answer" id="chosen-answer" value="">
+
+            <div class="options">
+                {% for i, opt in question.options | enumerate %}
+                <label class="option-label" onclick="selectOption(this, '{{ i }}')">
+                    <input type="radio" name="option_index" value="{{ i }}">
+                    <span class="option-dot"></span>
+                    {{ opt }}
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
+                    {% if q_index + 1 == total_q %}Finish Quiz{% else %}Next Question{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function selectOption(label, idx) {
+        document.getElementById('chosen-answer').value = idx;
+        document.getElementById('submit-btn').disabled = false;
+    }
+
+    // Countdown timer
+    let timeLeft = 20;
+    const timerEl = document.getElementById('timer-val');
+    const form    = document.getElementById('quiz-form');
+
+    const tick = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 5) timerEl.classList.add('urgent');
+        if (timeLeft <= 0) {
+            clearInterval(tick);
+            // Auto-submit with no answer
+            document.getElementById('chosen-answer').value = '-1';
+            form.submit();
+        }
+    }, 1000);
+</script>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!--  RESULT PAGE                                    -->
+<!-- ═══════════════════════════════════════════════ -->
+{% elif mode == 'result' %}
+<div class="container">
+    <div class="page-header">
+        <h1>QUIZ COMPLETE</h1>
+        <p>Here's how you did</p>
+    </div>
+
+    <div class="result-card">
+        <div class="score-ring">
+            <div class="score-big">{{ score }}</div>
+            <div class="score-pts">/ {{ total }} POINTS</div>
+        </div>
+
+        <div class="result-title">
+            {% if score == total %}🏆 PERFECT SCORE!
+            {% elif score >= total * 0.7 %}✅ GREAT JOB!
+            {% elif score >= total * 0.4 %}⚡ KEEP LEARNING!
+            {% else %}🔰 ROOKIE MODE
+            {% endif %}
+        </div>
+
+        <div class="result-sub">
+            You answered <strong>{{ score }}</strong> out of <strong>{{ total }}</strong> questions correctly.
+        </div>
+
+        <!-- Save to leaderboard -->
+        <form method="POST" action="/quiz/save">
+            <input type="hidden" name="score" value="{{ score }}">
+            <input type="hidden" name="total" value="{{ total }}">
+            <p style="font-size:13px; color:var(--text2); margin-bottom:10px;">
+                Save your score to the leaderboard:
+            </p>
+            <div class="name-form">
+                <input class="name-input" type="text" name="player_name"
+                       placeholder="Enter your name..." required maxlength="30">
+                <button type="submit" class="btn btn-primary">Save Score</button>
+            </div>
+        </form>
+
+        <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+            <a href="/quiz" class="btn btn-primary">Play Again</a>
+            <a href="/leaderboard" class="btn" style="background:var(--bg3); color:var(--text2);">
+                View Leaderboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!--  START PAGE                                     -->
+<!-- ═══════════════════════════════════════════════ -->
+{% else %}
+<div class="container">
+    <div class="page-header">
+        <h1>CYBER QUIZ</h1>
+        <p>Test your cybersecurity knowledge — phishing, dark web & more</p>
+    </div>
+
+    <div class="card" style="text-align:center; padding:40px;">
+        <div style="font-size:40px; margin-bottom:16px;">🛡️</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:700;
+                    color:var(--text); margin-bottom:8px;">Ready to Test Your Skills?</div>
+        <p style="color:var(--text2); font-size:13px; margin-bottom:24px;">
+            10 questions · 20 seconds each · Earn points for the leaderboard
+        </p>
+
+        <div style="display:flex; justify-content:center; gap:32px; margin-bottom:28px;">
+            <div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:20px;
+                            font-weight:700; color:var(--purple);">10</div>
+                <div style="font-size:11px; color:var(--text3); text-transform:uppercase;
+                            letter-spacing:1.5px;">Questions</div>
+            </div>
+            <div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:20px;
+                            font-weight:700; color:var(--purple);">20s</div>
+                <div style="font-size:11px; color:var(--text3); text-transform:uppercase;
+                            letter-spacing:1.5px;">Per Question</div>
+            </div>
+            <div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:20px;
+                            font-weight:700; color:var(--purple);">Top 3</div>
+                <div style="font-size:11px; color:var(--text3); text-transform:uppercase;
+                            letter-spacing:1.5px;">Leaderboard</div>
+            </div>
+        </div>
+
+        <form method="POST" action="/quiz/start">
+            <button type="submit" class="btn btn-primary" style="padding:12px 40px; font-size:14px;">
+                Start Quiz →
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<footer>
+    <span>CYBERSHIELD</span> — Built with Python &amp; Flask | Cyber Security Project
+</footer>
+
+</body>
+</html>
