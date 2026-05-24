@@ -1,18 +1,23 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
+from functools import wraps
 
 from checker import check_phishing, check_dark_web
+from quiz_db import init_db, save_score, get_top3, get_all_scores, QUESTIONS
+
+import random
 
 app = Flask(__name__)
 app.secret_key = 'cybershield-secret-2024'   # change this in production
 
-# ── Demo users (will move to DB in next step) ──────────────────────────
+# ── Demo users ──────────────────────────────────────────────────────────
 USERS = {
     'admin@cybershield.com': 'cyber123'
 }
 
-# ── Login required decorator ───────────────────────────────────────────
-from functools import wraps
+# ── Init DB on startup ──────────────────────────────────────────────────
+init_db()
 
+# ── Login required decorator ────────────────────────────────────────────
 def login_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
@@ -38,7 +43,6 @@ def login():
         else:
             return render_template('login.html', error='Invalid email or password.')
 
-    # GET — already logged in?
     if 'user' in session:
         return redirect(url_for('home'))
 
@@ -48,11 +52,14 @@ def login():
 @app.route('/logout')
 def logout():
     session.pop('user', None)
+    session.pop('quiz_questions', None)
+    session.pop('quiz_score', None)
+    session.pop('quiz_index', None)
     return redirect(url_for('login'))
 
 
 # ══════════════════════════════════════════════════
-#  MAIN ROUTES  (protected)
+#  MAIN ROUTES
 # ══════════════════════════════════════════════════
 
 @app.route('/')
@@ -77,5 +84,130 @@ def check():
                            email=email)
 
 
+@app.route('/password')
+@login_required
+def password():
+    return render_template('index.html')
+
+
+# ══════════════════════════════════════════════════
+#  QUIZ ROUTES
+# ══════════════════════════════════════════════════
+
+@app.route('/quiz')
+@login_required
+def quiz():
+    """Show the quiz start page."""
+    return render_template('quiz.html', mode='start')
+
+
+@app.route('/quiz/start', methods=['POST'])
+@login_required
+def quiz_start():
+    """Shuffle questions and start the quiz."""
+    questions = random.sample(QUESTIONS, len(QUESTIONS))  # shuffle all 10
+    session['quiz_questions'] = questions
+    session['quiz_score']     = 0
+    session['quiz_index']     = 0
+    return redirect(url_for('quiz_question'))
+
+
+@app.route('/quiz/question')
+@login_required
+def quiz_question():
+    """Show the current question."""
+    questions = session.get('quiz_questions', [])
+    q_index   = session.get('quiz_index', 0)
+
+    if not questions or q_index >= len(questions):
+        return redirect(url_for('quiz_result'))
+
+    question = questions[q_index]
+
+    # Add enumerate helper for template
+    question_with_enum = question.copy()
+
+    return render_template('quiz.html',
+                           mode='quiz',
+                           question=question,
+                           q_index=q_index,
+                           total_q=len(questions))
+
+
+@app.route('/quiz/answer', methods=['POST'])
+@login_required
+def quiz_answer():
+    """Process the submitted answer."""
+    questions  = session.get('quiz_questions', [])
+    q_index    = session.get('quiz_index', 0)
+    chosen_str = request.form.get('answer', '-1')
+
+    try:
+        chosen = int(chosen_str)
+    except ValueError:
+        chosen = -1
+
+    if questions and q_index < len(questions):
+        correct = questions[q_index].get('correct', -99)
+        if chosen == correct:
+            session['quiz_score'] = session.get('quiz_score', 0) + 1
+
+    session['quiz_index'] = q_index + 1
+
+    if session['quiz_index'] >= len(questions):
+        return redirect(url_for('quiz_result'))
+
+    return redirect(url_for('quiz_question'))
+
+
+@app.route('/quiz/result')
+@login_required
+def quiz_result():
+    """Show the final score."""
+    score = session.get('quiz_score', 0)
+    total = len(session.get('quiz_questions', QUESTIONS))
+
+    return render_template('quiz.html',
+                           mode='result',
+                           score=score,
+                           total=total)
+
+
+@app.route('/quiz/save', methods=['POST'])
+@login_required
+def quiz_save():
+    """Save score to leaderboard DB."""
+    player_name = request.form.get('player_name', '').strip()
+    score       = int(request.form.get('score', 0))
+    total       = int(request.form.get('total', 10))
+
+    if player_name:
+        save_score(player_name, score, total)
+        flash('Score saved! Check the leaderboard.', 'success')
+    else:
+        flash('Please enter your name.', 'danger')
+        return redirect(url_for('quiz_result'))
+
+    # Clear quiz session
+    session.pop('quiz_questions', None)
+    session.pop('quiz_score', None)
+    session.pop('quiz_index', None)
+
+    return redirect(url_for('leaderboard'))
+
+
+# ══════════════════════════════════════════════════
+#  LEADERBOARD ROUTE
+# ══════════════════════════════════════════════════
+
+@app.route('/leaderboard')
+@login_required
+def leaderboard():
+    top3       = get_top3()
+    all_scores = get_all_scores()
+    return render_template('leaderboard.html', top3=top3, all_scores=all_scores)
+
+
+# ══════════════════════════════════════════════════
 if __name__ == '__main__':
     app.run(debug=True)

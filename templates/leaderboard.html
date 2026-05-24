@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield – Leaderboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:      #f5f5f0;
+            --bg2:     #ffffff;
+            --bg3:     #f0efea;
+            --border:  rgba(0,0,0,0.08);
+            --border2: rgba(0,0,0,0.14);
+            --text:    #1a1a1a;
+            --text2:   #555555;
+            --text3:   #999999;
+            --purple:  #534AB7;
+            --purple2: #3C3489;
+            --purpleb: #EEEDFE;
+            --teal:    #0F6E56;
+            --tealb:   #E1F5EE;
+            --red:     #A32D2D;
+            --redb:    #FCEBEB;
+            --amber:   #854F0B;
+            --amberb:  #FAEEDA;
+            --radius:  8px;
+            --radius2: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            padding: 14px 20px;
+            background: var(--bg2);
+            border-bottom: 0.5px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-tab {
+            padding: 8px 18px;
+            border-radius: var(--radius);
+            border: 0.5px solid transparent;
+            background: transparent;
+            color: var(--text2);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover { background: var(--bg3); color: var(--text); }
+        .nav-tab.active {
+            background: var(--purpleb);
+            color: var(--purple2);
+            border-color: #AFA9EC;
+        }
+
+        .container { max-width: 640px; margin: 0 auto; padding: 40px 20px 60px; }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .page-header p { color: var(--text2); font-size: 13px; }
+
+        /* TOP 3 PODIUM */
+        .podium {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .podium-block {
+            flex: 1;
+            max-width: 160px;
+            text-align: center;
+            border-radius: var(--radius2) var(--radius2) 0 0;
+            padding: 16px 12px 20px;
+            border: 0.5px solid var(--border2);
+        }
+
+        .podium-1 {
+            background: linear-gradient(160deg, #FFF8E1, #FFFDE7);
+            border-color: #F9C944;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .podium-2 {
+            background: linear-gradient(160deg, #F5F5F5, #FAFAFA);
+            border-color: #B0BEC5;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .podium-3 {
+            background: linear-gradient(160deg, #FFF3E0, #FFF8F0);
+            border-color: #FFAB76;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .podium-medal { font-size: 28px; margin-bottom: 8px; }
+
+        .podium-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .podium-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .podium-1 .podium-score { color: #C9A227; }
+        .podium-2 .podium-score { color: #78909C; }
+        .podium-3 .podium-score { color: #BF6B2A; }
+
+        .podium-pts { font-size: 10px; color: var(--text3); letter-spacing: 1px; }
+
+        /* SECTION TITLE */
+        .section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 14px;
+        }
+
+        /* ALL SCORES LIST */
+        .lb-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 16px;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border);
+            background: var(--bg2);
+            margin-bottom: 8px;
+            transition: border-color 0.2s;
+        }
+
+        .lb-row:hover { border-color: var(--border2); }
+
+        .lb-rank {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text3);
+            width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .lb-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .lb-score-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--purple);
+            background: var(--purpleb);
+            border: 0.5px solid #AFA9EC;
+            border-radius: 20px;
+            padding: 2px 12px;
+        }
+
+        .lb-date { font-size: 11px; color: var(--text3); }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text3);
+            font-size: 13px;
+        }
+
+        .empty-icon { font-size: 36px; margin-bottom: 12px; }
+
+        .card {
+            background: var(--bg2);
+            border: 0.5px solid var(--border);
+            border-radius: var(--radius2);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: var(--radius);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--purple);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .quiz-btn:hover { background: var(--purple2); transform: translateY(-1px); }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: var(--text3);
+            font-size: 12px;
+            letter-spacing: 1px;
+            border-top: 0.5px solid var(--border);
+            margin-top: 40px;
+        }
+
+        footer span { color: var(--purple); }
+    </style>
+</head>
+<body>
+
+<nav class="nav">
+    <a href="/" class="nav-tab">Threat Detector</a>
+    <a href="/password" class="nav-tab">Password Warrior</a>
+    <a href="/quiz" class="nav-tab">Cyber Quiz</a>
+    <a href="/leaderboard" class="nav-tab active">Leaderboard</a>
+    <a href="/logout" class="nav-tab">Logout</a>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>LEADERBOARD</h1>
+        <p>Top performers in CyberShield Quiz</p>
+    </div>
+
+    {% if top3 %}
+    <!-- PODIUM -->
+    <div class="podium">
+        <!-- 2nd place (left) -->
+        {% if top3|length >= 2 %}
+        <div class="podium-block podium-2">
+            <div class="podium-medal">🥈</div>
+            <div class="podium-name">{{ top3[1].player_name }}</div>
+            <div class="podium-score">{{ top3[1].score }}</div>
+            <div class="podium-pts">/ {{ top3[1].total }} pts</div>
+        </div>
+        {% else %}
+        <div class="podium-block podium-2" style="opacity:0.3;">
+            <div class="podium-medal">🥈</div>
+            <div class="podium-name">—</div>
+        </div>
+        {% endif %}
+
+        <!-- 1st place (center, tallest) -->
+        <div class="podium-block podium-1">
+            <div class="podium-medal">🥇</div>
+            <div class="podium-name">{{ top3[0].player_name }}</div>
+            <div class="podium-score">{{ top3[0].score }}</div>
+            <div class="podium-pts">/ {{ top3[0].total }} pts</div>
+        </div>
+
+        <!-- 3rd place (right) -->
+        {% if top3|length >= 3 %}
+        <div class="podium-block podium-3">
+            <div class="podium-medal">🥉</div>
+            <div class="podium-name">{{ top3[2].player_name }}</div>
+            <div class="podium-score">{{ top3[2].score }}</div>
+            <div class="podium-pts">/ {{ top3[2].total }} pts</div>
+        </div>
+        {% else %}
+        <div class="podium-block podium-3" style="opacity:0.3;">
+            <div class="podium-medal">🥉</div>
+            <div class="podium-name">—</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ALL SCORES -->
+    {% if all_scores %}
+    <div class="section-title">All Scores</div>
+    {% for entry in all_scores %}
+    <div class="lb-row">
+        <span class="lb-rank">{{ loop.index }}</span>
+        <span class="lb-name">{{ entry.player_name }}</span>
+        <span class="lb-date">{{ entry.date_played }}</span>
+        <span class="lb-score-pill">{{ entry.score }}/{{ entry.total }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <div class="empty-icon">🏆</div>
+            <div style="font-weight:600; margin-bottom:6px;">No scores yet!</div>
+            Be the first to complete the quiz and claim the top spot.
+        </div>
+    </div>
+    {% endif %}
+
+    <div style="text-align:center; margin-top:24px;">
+        <a href="/quiz" class="quiz-btn">Take the Quiz →</a>
+    </div>
+</div>
+
+<footer>
+    <span>CYBERSHIELD</span> — Built with Python &amp; Flask | Cyber Security Project
+</footer>
+
+</body>
+</html>
