@@ -12,13 +12,13 @@ def check_phishing(url):
         if word in url_lower:
             return {
                 'status': 'DANGEROUS',
-                'message': '⚠️ WARNING! This URL looks like a Phishing link!',
+                'message': ' WARNING! This URL looks like a Phishing link!',
                 'color': 'red'
             }
     
     return {
         'status': 'SAFE', 
-        'message': '✅ This URL appears to be Safe!',
+        'message': 'w This URL appears to be Safe!',
         'color': 'green'
     }
 
