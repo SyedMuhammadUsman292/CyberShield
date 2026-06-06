@@ -3,11 +3,12 @@ from functools import wraps
 
 from checker import check_phishing, check_dark_web
 from quiz_db import init_db, save_score, get_top3, get_all_scores, QUESTIONS
+from cipher  import caesar_encrypt, caesar_decrypt
 
 import random
 
 app = Flask(__name__)
-app.secret_key = 'cybershield-secret-2024'   # change this in production
+app.secret_key = 'cybershield-secret-2024'
 
 # ── Demo users ──────────────────────────────────────────────────────────
 USERS = {
@@ -97,15 +98,13 @@ def password():
 @app.route('/quiz')
 @login_required
 def quiz():
-    """Show the quiz start page."""
     return render_template('quiz.html', mode='start')
 
 
 @app.route('/quiz/start', methods=['POST'])
 @login_required
 def quiz_start():
-    """Shuffle questions and start the quiz."""
-    questions = random.sample(QUESTIONS, len(QUESTIONS))  # shuffle all 10
+    questions = random.sample(QUESTIONS, len(QUESTIONS))
     session['quiz_questions'] = questions
     session['quiz_score']     = 0
     session['quiz_index']     = 0
@@ -115,7 +114,6 @@ def quiz_start():
 @app.route('/quiz/question')
 @login_required
 def quiz_question():
-    """Show the current question."""
     questions = session.get('quiz_questions', [])
     q_index   = session.get('quiz_index', 0)
 
@@ -123,9 +121,6 @@ def quiz_question():
         return redirect(url_for('quiz_result'))
 
     question = questions[q_index]
-
-    # Add enumerate helper for template
-    question_with_enum = question.copy()
 
     return render_template('quiz.html',
                            mode='quiz',
@@ -137,7 +132,6 @@ def quiz_question():
 @app.route('/quiz/answer', methods=['POST'])
 @login_required
 def quiz_answer():
-    """Process the submitted answer."""
     questions  = session.get('quiz_questions', [])
     q_index    = session.get('quiz_index', 0)
     chosen_str = request.form.get('answer', '-1')
@@ -163,7 +157,6 @@ def quiz_answer():
 @app.route('/quiz/result')
 @login_required
 def quiz_result():
-    """Show the final score."""
     score = session.get('quiz_score', 0)
     total = len(session.get('quiz_questions', QUESTIONS))
 
@@ -176,7 +169,6 @@ def quiz_result():
 @app.route('/quiz/save', methods=['POST'])
 @login_required
 def quiz_save():
-    """Save score to leaderboard DB."""
     player_name = request.form.get('player_name', '').strip()
     score       = int(request.form.get('score', 0))
     total       = int(request.form.get('total', 10))
@@ -188,7 +180,6 @@ def quiz_save():
         flash('Please enter your name.', 'danger')
         return redirect(url_for('quiz_result'))
 
-    # Clear quiz session
     session.pop('quiz_questions', None)
     session.pop('quiz_score', None)
     session.pop('quiz_index', None)
@@ -206,6 +197,36 @@ def leaderboard():
     top3       = get_top3()
     all_scores = get_all_scores()
     return render_template('leaderboard.html', top3=top3, all_scores=all_scores)
+
+
+# ══════════════════════════════════════════════════
+#  CAESAR CIPHER ROUTE
+# ══════════════════════════════════════════════════
+
+@app.route('/cipher', methods=['GET', 'POST'])
+@login_required
+def cipher():
+    result = None
+    text   = ''
+    shift  = 3
+    action = None
+
+    if request.method == 'POST':
+        text   = request.form.get('text', '').strip()
+        shift  = int(request.form.get('shift', 3))
+        action = request.form.get('action')
+
+        if text:
+            if action == 'encrypt':
+                result = caesar_encrypt(text, shift)
+            else:
+                result = caesar_decrypt(text, shift)
+
+    return render_template('cipher.html',
+                           result=result,
+                           text=text,
+                           shift=shift,
+                           action=action)
 
 
 # ══════════════════════════════════════════════════
