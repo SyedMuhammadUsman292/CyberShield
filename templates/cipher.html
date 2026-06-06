@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield — Caesar Cipher</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:      #f5f5f0;
+            --bg2:     #ffffff;
+            --bg3:     #f0efea;
+            --border:  rgba(0,0,0,0.08);
+            --border2: rgba(0,0,0,0.14);
+            --text:    #1a1a1a;
+            --text2:   #555555;
+            --text3:   #999999;
+            --purple:  #534AB7;
+            --purple2: #3C3489;
+            --purpleb: #EEEDFE;
+            --teal:    #0F6E56;
+            --tealb:   #E1F5EE;
+            --red:     #A32D2D;
+            --redb:    #FCEBEB;
+            --radius:  8px;
+            --radius2: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* NAV */
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            padding: 14px 20px;
+            background: var(--bg2);
+            border-bottom: 0.5px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-tab {
+            padding: 8px 18px;
+            border-radius: var(--radius);
+            border: 0.5px solid transparent;
+            background: transparent;
+            color: var(--text2);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-tab:hover { background: var(--bg3); color: var(--text); }
+
+        .nav-tab.active {
+            background: var(--purpleb);
+            color: var(--purple2);
+            border-color: #AFA9EC;
+        }
+
+        /* MAIN */
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 40px 20px 60px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .page-header p { color: var(--text2); font-size: 13px; }
+
+        /* CARD */
+        .card {
+            background: var(--bg2);
+            border: 0.5px solid var(--border);
+            border-radius: var(--radius2);
+            padding: 28px;
+            margin-bottom: 16px;
+        }
+
+        .card h2 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+        }
+
+        /* INPUTS */
+        textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border2);
+            background: var(--bg3);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            margin-bottom: 14px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px #EEEDFE;
+            background: #fff;
+        }
+
+        textarea::placeholder { color: var(--text3); font-family: 'Inter', sans-serif; }
+
+        /* SHIFT ROW */
+        .shift-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .shift-label {
+            font-size: 13px;
+            color: var(--text2);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .shift-input {
+            width: 70px;
+            padding: 9px 13px;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border2);
+            background: var(--bg3);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .shift-input:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px #EEEDFE;
+            background: #fff;
+        }
+
+        .shift-hint {
+            font-size: 12px;
+            color: var(--text3);
+        }
+
+        /* BUTTONS */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 11px 16px;
+            border-radius: var(--radius);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-encrypt {
+            background: var(--purple);
+            color: #fff;
+        }
+
+        .btn-encrypt:hover { background: var(--purple2); transform: translateY(-1px); }
+
+        .btn-decrypt {
+            background: var(--bg3);
+            color: var(--text2);
+            border: 0.5px solid var(--border2);
+        }
+
+        .btn-decrypt:hover { background: var(--border2); color: var(--text); }
+
+        /* RESULT */
+        .result-box {
+            margin-top: 6px;
+        }
+
+        .result-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-text {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: var(--radius);
+            background: var(--purpleb);
+            border: 0.5px solid #AFA9EC;
+            color: var(--purple2);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border2);
+            background: var(--bg3);
+            color: var(--text2);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover { background: var(--border2); }
+        .copy-btn.copied { background: var(--tealb); color: var(--teal); border-color: #5DCAA5; }
+
+        /* HOW IT WORKS */
+        .info-card {
+            background: var(--bg2);
+            border: 0.5px solid var(--border);
+            border-radius: var(--radius2);
+            padding: 22px 28px;
+        }
+
+        .info-card h2 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 14px;
+        }
+
+        .info-card p {
+            font-size: 13px;
+            color: var(--text2);
+            margin-bottom: 10px;
+            line-height: 1.7;
+        }
+
+        .example-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--bg3);
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border);
+            margin-top: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .ex-plain { color: var(--text2); }
+        .ex-arrow { color: var(--text3); }
+        .ex-cipher { color: var(--purple); font-weight: 700; }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: var(--text3);
+            font-size: 12px;
+            letter-spacing: 1px;
+            border-top: 0.5px solid var(--border);
+            margin-top: 40px;
+        }
+
+        footer span { color: var(--purple); }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+    <a class="nav-tab" href="/">Threat Detector</a>
+    <a class="nav-tab" href="/quiz">Cyber Quiz</a>
+    <a class="nav-tab" href="/#password">Password Warrior</a>
+    <a class="nav-tab active" href="/cipher">Caesar Cipher</a>
+    <a class="nav-tab" href="/logout">Logout</a>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>CAESAR CIPHER</h1>
+        <p>Encrypt or decrypt your message using the Caesar Cipher technique</p>
+    </div>
+
+    <!-- Main cipher card -->
+    <div class="card">
+        <h2>Your Message</h2>
+        <form method="POST" action="/cipher">
+            <textarea name="text" placeholder="Type your message here..."
+                      >{{ text or '' }}</textarea>
+
+            <div class="shift-row">
+                <span class="shift-label">Shift Key:</span>
+                <input class="shift-input" type="number" name="shift"
+                       min="1" max="25" value="{{ shift or 3 }}">
+                <span class="shift-hint">Enter a number between 1 and 25</span>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" name="action" value="encrypt" class="btn btn-encrypt">
+                    Encrypt
+                </button>
+                <button type="submit" name="action" value="decrypt" class="btn btn-decrypt">
+                    Decrypt
+                </button>
+            </div>
+        </form>
+
+        {% if result is not none %}
+        <div class="result-box" style="margin-top: 20px;">
+            <div class="result-label">
+                {% if action == 'encrypt' %}Encrypted Result{% else %}Decrypted Result{% endif %}
+            </div>
+            <div class="result-text" id="result-text">{{ result }}</div>
+            <button class="copy-btn" id="copy-btn" onclick="copyResult()">
+                Copy to clipboard
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- How it works -->
+    <div class="info-card">
+        <h2>How Caesar Cipher Works</h2>
+        <p>
+            Caesar Cipher shifts each letter in your message by a fixed number of positions
+            in the alphabet. For example, with a shift of 3, the letter A becomes D,
+            B becomes E, and so on.
+        </p>
+        <p>
+            To decrypt, simply shift the letters back by the same number.
+            Numbers and symbols are not changed.
+        </p>
+        <div class="example-row">
+            <span class="ex-plain">HELLO</span>
+            <span class="ex-arrow">→ shift 3 →</span>
+            <span class="ex-cipher">KHOOR</span>
+        </div>
+        <div class="example-row" style="margin-top:8px;">
+            <span class="ex-plain">KHOOR</span>
+            <span class="ex-arrow">→ decrypt 3 →</span>
+            <span class="ex-cipher">HELLO</span>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <span>CYBERSHIELD</span> — Built with Python &amp; Flask | Cyber Security Project
+</footer>
+
+<script>
+    function copyResult() {
+        const text = document.getElementById('result-text').textContent.trim();
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copy-btn');
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = 'Copy to clipboard';
+                btn.classList.remove('copied');
+            }, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>
